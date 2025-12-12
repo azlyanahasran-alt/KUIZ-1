@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jom Bina Perkataan!</title>
+    <style>
+        /* --- CSS (Gaya & Reka Bentuk) --- */
+        :root {
+            --primary-color: #FF6B6B;
+            --secondary-color: #4ECDC4;
+            --background-color: #F7FFF7;
+            --text-color: #292F36;
+            --correct-color: #66cc66;
+            --wrong-color: #ff4d4d;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Comic Sans', cursive; /* Fon mesra kanak-kanak */
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .game-container {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 5px solid var(--secondary-color);
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .progress-bar {
+            background-color: #eee;
+            border-radius: 10px;
+            height: 20px;
+            width: 100%;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background-color: var(--secondary-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .emoji-display {
+            font-size: 80px;
+            margin: 10px 0;
+            animation: bounce 2s infinite;
+        }
+
+        .word-puzzle {
+            font-size: 40px;
+            font-weight: bold;
+            margin: 20px 0;
+            letter-spacing: 2px;
+            color: #333;
+        }
+
+        .missing-part {
+            color: var(--primary-color);
+            border-bottom: 3px dashed var(--primary-color);
+            padding: 0 10px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .option-btn {
+            background-color: #fff;
+            border: 3px solid var(--secondary-color);
+            color: var(--text-color);
+            padding: 15px;
+            font-size: 24px;
+            font-family: inherit;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #3dbdb6;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            background-color: #e0fbf9;
+        }
+
+        .option-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .message-area {
+            height: 40px;
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* Kelas untuk maklum balas visual */
+        .btn-correct {
+            background-color: var(--correct-color) !important;
+            border-color: #4CAF50 !important;
+            color: white !important;
+            box-shadow: 0 4px 0 #3e8e41 !important;
+        }
+
+        .btn-wrong {
+            background-color: var(--wrong-color) !important;
+            border-color: #d32f2f !important;
+            color: white !important;
+            box-shadow: 0 4px 0 #b71c1c !important;
+            animation: shake 0.5s;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #end-screen h2 {
+            font-size: 32px;
+            color: var(--primary-color);
+        }
+
+        .restart-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Animasi */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        @media (max-width: 400px) {
+            .options-container {
+                grid-template-columns: 1fr; /* Satu butang sebaris di telefon kecil */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- Skrin Permainan -->
+        <div id="game-screen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p id="progress-text" style="font-size: 14px; color: #888;">Soalan 1 / 10</p>
+            
+            <div class="emoji-display" id="emoji">🍎</div>
+            
+            <div class="word-puzzle">
+                <span id="syllable-1">e</span> - <span id="syllable-2" class="missing-part">?</span>
+            </div>
+
+            <div class="message-area" id="message"></div>
+
+            <div class="options-container" id="options-box">
+                <!-- Butang akan dimasukkan di sini oleh JavaScript -->
+            </div>
+        </div>
+
+        <!-- Skrin Tamat -->
+        <div id="end-screen" class="hidden">
+            <h2>Tahniah! 🎉</h2>
+            <div style="font-size: 60px;">🏆</div>
+            <p>Adik telah berjaya melengkapkan semua perkataan!</p>
+            <p id="final-score" style="font-size: 20px; font-weight: bold;"></p>
+            <button class="restart-btn" onclick="initGame()">Main Semula</button>
+        </div>
+    </div>
+
+    <script>
+        /* --- JavaScript (Logik Permainan) --- */
+        
+        // Data Soalan: 10 Set Suku Kata
+        const questions = [
+            { first: "e", second: "pal", dist: ["pol", "pil"], emoji: "🍎" },
+            { first: "be", second: "tik", dist: ["tok", "tak"], emoji: "🍈" },
+            { first: "bu", second: "ah", dist: ["uh", "eh"], emoji: "🍇" },
+            { first: "se", second: "dap", dist: ["dup", "dip"], emoji: "😋" },
+            { first: "ma", second: "nis", dist: ["nas", "nus"], emoji: "🍬" },
+            { first: "je", second: "ruk", dist: ["rak", "rik"], emoji: "🥒" },
+            { first: "ne", second: "nas", dist: ["nus", "nis"], emoji: "🍍" },
+            { first: "o", second: "ren", dist: ["ran", "rin"], emoji: "🍊" },
+            { first: "ke", second: "bun", dist: ["ban", "bin"], emoji: "🏡" },
+            { first: "sa", second: "lak", dist: ["luk", "lik"], emoji: "🟤" } // Menggunakan bulatan perang untuk salak sbb tiada emoji spesifik
+        ];
+
+        let currentQuestionIndex = 0;
+        let isAnswering = false; // Untuk mengelakkan klik berganda
+
+        // Elemen DOM
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const emojiEl = document.getElementById('emoji');
+        const syl1El = document.getElementById('syllable-1');
+        const syl2El = document.getElementById('syllable-2');
+        const optionsBox = document.getElementById('options-box');
+        const messageEl = document.getElementById('message');
+
+        // Fungsi Memulakan Permainan
+        function initGame() {
+            currentQuestionIndex = 0;
+            gameScreen.classList.remove('hidden');
+            endScreen.classList.add('hidden');
+            loadQuestion();
+        }
+
+        // Fungsi Memuatkan Soalan Semasa
+        function loadQuestion() {
+            isAnswering = true; // Benarkan menjawab
+            const currentQ = questions[currentQuestionIndex];
+            
+            // Reset UI
+            syl1El.textContent = currentQ.first;
+            syl2El.textContent = "?";
+            syl2El.classList.add('missing-part');
+            emojiEl.textContent = currentQ.emoji;
+            messageEl.textContent = "";
+            messageEl.style.color = "#333";
+            
+            // Kemaskini Progress
+            const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+            progressFill.style.width = `${progressPercent}%`;
+            progressText.textContent = `Soalan ${currentQuestionIndex + 1} / ${questions.length}`;
+
+            // Sediakan Pilihan Jawapan (Campurkan betul dan salah)
+            let options = [currentQ.second, ...currentQ.dist];
+            options = shuffleArray(options);
+
+            // Buat butang HTML
+            optionsBox.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(btn, opt, currentQ.second);
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        // Fungsi Menyemak Jawapan
+        function checkAnswer(btn, selected, correct) {
+            if (!isAnswering) return; // Cegah klik berulang semasa animasi
+
+            if (selected === correct) {
+                // Jawapan Betul
+                isAnswering = false;
+                btn.classList.add('btn-correct');
+                syl2El.textContent = correct;
+                syl2El.classList.remove('missing-part');
+                
+                messageEl.textContent = "Wah! Pandainya! 🌟";
+                messageEl.style.color = "green";
+
+                // Tunggu sebentar sebelum soalan seterusnya
+                setTimeout(() => {
+                    nextQuestion();
+                }, 1500);
+
+            } else {
+                // Jawapan Salah
+                btn.classList.add('btn-wrong');
+                messageEl.textContent = "Cuba lagi ya! 💪";
+                messageEl.style.color = "red";
+                
+                // Hilangkan warna merah selepas animasi
+                setTimeout(() => {
+                    btn.classList.remove('btn-wrong');
+                }, 500);
+            }
+        }
+
+        // Fungsi Pergi ke Soalan Seterusnya
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        // Fungsi Tamat Permainan
+        function showEndScreen() {
+            gameScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            progressFill.style.width = '100%';
+            
+            // Mainkan bunyi atau animasi tambahan jika perlu
+            document.getElementById('final-score').textContent = "Anda telah melengkapkan 10 perkataan!";
+        }
+
+        // Fungsi Utiliti: Rombak Susunan Array (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Mula permainan bila halaman dimuatkan
+        window.onload = initGame;
+
+    </script>
+</body>
+</html>
